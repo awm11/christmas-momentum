@@ -1391,7 +1391,7 @@ function paintWorking(ctx,width,height,strokes,helpLines){
     const widest=Math.max(...helpLines.map(measure));
     if(widest>helpAreaWidth-32){fontSize=Math.max(14,fontSize*((helpAreaWidth-32)/widest));ctx.font=`600 ${fontSize}px ${HELP_FONT}`;}
     helpLines.forEach((segs,i)=>{
-      let x=Math.max(14,(helpAreaWidth-measure(segs))/2); // never starts off the left edgeconst y=height*0.08+i*fontSize*1.65;
+      let x=Math.max(14,(helpAreaWidth-measure(segs))/2); /* never starts off the left edge */const y=height*0.08+i*fontSize*1.65;
       segs.forEach(s=>{ctx.fillStyle=s.q?QUANTITY_COLOURS[s.q]:'#172554';ctx.fillText(s.t,x,y);x+=ctx.measureText(s.t).width;});
     });
     ctx.restore();
