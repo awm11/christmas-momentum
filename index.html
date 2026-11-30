@@ -948,9 +948,11 @@ function applyPreset(s,ch){
   };
   presetAnim=requestAnimationFrame(step);
 }
+// In the questions the value boxes show sizes only (no minus signs); the question text gives the direction.
+function readVal(id){return $('calc').classList.contains('on')?Math.abs(P[id]):P[id];}
 function changed(){
   const s=SCEN[cur];
-  s.sliders.forEach(sl=>{$('o_'+sl.id).textContent=`${fmt(P[sl.id])}\u00a0${sl.unit}`;
+  s.sliders.forEach(sl=>{$('o_'+sl.id).textContent=`${fmt(readVal(sl.id))}\u00a0${sl.unit}`;
     const inp=$('s_'+sl.id);inp.style.setProperty('--p',`${(P[sl.id]-sl.min)/(sl.max-sl.min)*100}%`);});
   running=false;simT=-runUp();
   res=s.compute(P);
@@ -1623,7 +1625,7 @@ function applyHiddenSliders(){
     const hide=!S.solved[hs[id]],inp=$('s_'+id);if(!inp) return;
     inp.style.visibility=hide?'hidden':'';
     if(hide) $('o_'+id).textContent='?';
-    else{const sl=SCEN[cur].sliders.find(x=>x.id===id);$('o_'+id).textContent=`${fmt(P[id])}\u00a0${sl.unit}`;}
+    else{const sl=SCEN[cur].sliders.find(x=>x.id===id);$('o_'+id).textContent=`${fmt(readVal(id))}\u00a0${sl.unit}`;}
   });
 }
 function setHidden(){
