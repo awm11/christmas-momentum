@@ -72,8 +72,8 @@
   #simCard:fullscreen .cardHead,#simCard.pseudo-fs .cardHead{justify-content:flex-start}
   #simCard:fullscreen .cardHead .blurb,#simCard.pseudo-fs .cardHead .blurb{flex:0 1 auto;margin-top:0}
   #simCard:fullscreen .fsbtn,#simCard.pseudo-fs .fsbtn{margin-left:auto}
-  .btn.fsbtn{flex:none;white-space:nowrap;background:#fff;border:1px solid var(--line);color:var(--ink);font-weight:700;padding:9px 10px;font-size:.88rem}
-  .btn.fsbtn:hover{border-color:var(--red2)}
+  .btn.fsbtn{flex:none;white-space:nowrap;background:var(--gold);border:1px solid #c9952a;color:#3a2a00;font-weight:700;padding:9px 12px;font-size:.88rem;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+  .btn.fsbtn:hover{background:#f2c453;border-color:#b5841f}
   @media(max-width:760px){.stage{grid-template-columns:1fr}.side{flex-direction:row;flex-wrap:wrap}.presetList{flex-direction:row;flex-wrap:wrap}.presetList .btn.preset{width:auto}}
   /* normal view: canvas, sliders, then one row of buttons, presets and checkboxes (side column only in full screen) */
   #simCard:not(.calc #simCard):not(:fullscreen):not(.pseudo-fs){display:flex;flex-direction:column}
@@ -259,6 +259,9 @@
   .cDots span.is-active{background:var(--red);box-shadow:0 0 0 3px rgba(200,16,46,.18)}
   .cDots span.is-active.is-done{background:var(--green2);box-shadow:0 0 0 3px rgba(47,168,107,.25)}
   .cRestart{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font-size:.82rem;font-weight:700;cursor:pointer;color:var(--muted)}
+  /* full-screen button in gold so it stands out */
+  .cRestart.cFs{background:var(--gold);border-color:#c9952a;color:#3a2a00;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+  .cRestart.cFs:hover{background:#f2c453;border-color:#b5841f}
   .cConfirm{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:10px 12px;border-radius:12px;background:#fff4e0;border:1px solid #f1d39a;color:#6b4a00;font-weight:600}
   .cConfirmBtns{display:flex;gap:8px}
   .cNote{margin:10px 0 14px;font-size:14px;color:var(--muted)}
