@@ -324,8 +324,11 @@
   .cAnswer .cTypeInput{height:54px;font-size:1.6rem;text-align:right;font-weight:700}
   .cAnswer .cUnitBox{height:54px;min-height:0;font-size:1.45rem;cursor:text}
   .cAnswer .cUnitBox:focus-visible{outline:3px solid #9dc4ff;outline-offset:1px}
-  .cAnswer .cKeypad{width:100%;margin:0;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
-  .cAnswer .cUnitKeys{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  .cAnswer .cKeypad{width:100%;margin:0;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+  .cKey.cKeyBack{grid-row:span 2}
+  .cKey.cKeyZero{grid-column:span 3}
+  .cAnswer .cUnitKeys{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+  .cUKey.cUKeyBack{grid-column:span 2}
   .cAnswer .cKey,.cAnswer .cUKey{min-height:42px;font-size:1.1rem}
   .cAnswer .cActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:stretch}
   .cAnswer .cActions .cBtn--clear{flex:0 0 auto}
@@ -1163,7 +1166,7 @@ const QUANTITY_COLOURS={momentum:'#7c3aed',mass:'#1d4ed8',velocity:'#db2777'};
 const HELP_LEFT=0.65, HELP_TOTAL=1+HELP_LEFT;
 const HELP_FONT='"Segoe Print","Comic Sans MS",sans-serif';
 // Mixed up, so the keys don't spell out the answer.
-const UNIT_KEYS=['m','s','g','/','k','backspace'];
+const UNIT_KEYS=['m','s','g','/','k','M','backspace'];
 const MAX_UNIT_LENGTH=5;
 // Units the keys can make, grouped by quantity, with factors to the base unit (as UNIT_FACTORS in the bat quiz).
 const UNIT_FACTORS={
@@ -1173,7 +1176,8 @@ const UNIT_FACTORS={
   distance:{'m':1,'km':1e3},
   time:{'s':1,'ms':1e-3},
 };
-const normalizeUnit=u=>String(u||'').toLowerCase().replace(/\s+/g,'');
+// Case-sensitive, so a capital M (mega) is not the same as m (metres).
+const normalizeUnit=u=>String(u||'').replace(/\s+/g,'');
 // Shown with a space between kg and m/s, as it's written.
 const formatUnit=u=>normalizeUnit(u).replace(/^(k?g)(m\/s)$/,'$1 $2');
 const pmv=[{t:'momentum',q:'momentum'},{t:' = '},{t:'mass',q:'mass'},{t:' × '},{t:'velocity',q:'velocity'}];
@@ -1184,9 +1188,9 @@ const near=(v,x,tol)=>Math.abs(v-x)<=(tol??Math.max(Math.abs(x)*0.02,0.01));
 const FREE_NAV=true;
 const CALC_Q=[
   { scene:'kick', set:{R:120,m:40,w:9},
-    text:'A reindeer of mass 120 kg stands still on a frozen pond. It kicks a 40 kg sack of presents, which slides away at 9 m/s. Calculate the momentum of the sack.',
-    answer:360, unit:'kgm/s', quantity:'momentum', tolerance:0.5,
-    help:[pmv,[M_('momentum'),T_(' = '),K_('40'),T_(' × '),V_('9')]],
+    text:'A reindeer of mass 120 kg stands still on a frozen pond. It kicks a 40 kg sack of presents, which slides away to the left at 9 m/s. Taking right as positive, calculate the momentum of the sack.',
+    answer:-360, unit:'kgm/s', quantity:'momentum', tolerance:0.5,
+    help:[pmv,[M_('momentum'),T_(' = '),K_('40'),T_(' × '),V_('(−9)')]],
     keepHidden:{Reindeer:1},
     diagnose(v){
       if(near(v,1080)) return 'That uses the reindeer’s mass. Use the mass of the sack.';
@@ -1196,7 +1200,7 @@ const CALC_Q=[
   { scene:'kick', set:{R:120,m:40,w:9},
     text:'The reindeer moves off in the opposite direction to the sack. Use conservation of momentum to calculate the speed of the reindeer.',
     answer:3, unit:'m/s', quantity:'speed', tolerance:0.01,
-    help:[pbma,[T_('Everything starts at rest, so '),M_('momentum before = 0')]],
+    help:[pbma,[T_('Everything starts at rest, so')],[M_('momentum before = 0')]],
     diagnose(v){
       if(near(v,360)) return 'That’s the reindeer’s momentum. Divide by the reindeer’s mass to get its speed.';
       if(near(v,9)) return 'That’s the sack’s speed. The reindeer is heavier, so it moves more slowly.';
@@ -1244,9 +1248,9 @@ const CALC_Q=[
       if(near(v,5)) return 'Throwing the present backwards pushes the sleigh forwards, so it speeds up.';
       return null; } },
   { scene:'kick', set:{R:120,m:40,w:12}, hideSliders:{R:7}, keepHidden:{Reindeer:7},
-    text:'A different reindeer stands still on the ice. It kicks a 40 kg sack, which slides away at 12 m/s. Calculate the momentum of the sack.',
-    answer:480, unit:'kgm/s', quantity:'momentum', tolerance:0.5,
-    help:[pmv,[M_('momentum'),T_(' = '),K_('40'),T_(' × '),V_('12')]],
+    text:'A different reindeer stands still on the ice. It kicks a 40 kg sack, which slides away to the left at 12 m/s. Taking right as positive, calculate the momentum of the sack.',
+    answer:-480, unit:'kgm/s', quantity:'momentum', tolerance:0.5,
+    help:[pmv,[M_('momentum'),T_(' = '),K_('40'),T_(' × '),V_('(−12)')]],
     diagnose(v){
       if(near(v,52)) return 'Multiply the mass by the velocity, don’t add them.';
       if(near(v,3.33,0.01)||near(v,0.3,0.005)) return 'Multiply the mass by the velocity, don’t divide.';
@@ -1254,7 +1258,7 @@ const CALC_Q=[
   { scene:'kick', set:{R:120,m:40,w:12}, hideSliders:{R:7},
     text:'The reindeer recoils at 4 m/s in the opposite direction to the sack. Use conservation of momentum to calculate the mass of the reindeer.',
     answer:120, unit:'kg', quantity:'mass', tolerance:0.5,
-    help:[pbma,[T_('Everything starts at rest, so '),M_('momentum before = 0')]],
+    help:[pbma,[T_('Everything starts at rest, so')],[M_('momentum before = 0')]],
     diagnose(v){
       if(near(v,1920)) return 'Mass = momentum ÷ velocity: divide, don’t multiply.';
       if(near(v,480)) return 'That’s the reindeer’s momentum. Divide by its velocity to get its mass.';
@@ -1279,7 +1283,7 @@ const CALC_Q=[
       if(near(v,300)) return 'That’s the total momentum. Divide by the total mass to get the speed.';
       if(near(v,5)||near(v,7.5)) return 'After they stick, divide by the total mass of both sledges (100 kg).';
       return null; } },
-  { scene:'throw', set:{M:300,m:50,u:4,vp:-8}, keepHidden:{Present:11},
+  { scene:'throw', set:{M:300,m:50,u:4,vp:-8}, keepHidden:{Present:11}, hideSliders:{vp:11},
     text:'Santa and his sleigh (mass 300 kg) carry a 50 kg present, gliding forwards at 4 m/s. Santa throws the present backwards, and the sleigh speeds up to 6 m/s. Calculate the momentum of Santa and the sleigh just after the throw.',
     answer:1800, unit:'kgm/s', quantity:'momentum', tolerance:0.5,
     help:[pmv,[M_('momentum'),T_(' = '),K_('300'),T_(' × '),V_('6')]],
@@ -1289,7 +1293,7 @@ const CALC_Q=[
       if(near(v,1200)) return 'Use the sleigh’s speed after the throw, 6 m/s.';
       if(near(v,306)) return 'Multiply the mass by the velocity, don’t add them.';
       return null; } },
-  { scene:'throw', set:{M:300,m:50,u:4,vp:-8},
+  { scene:'throw', set:{M:300,m:50,u:4,vp:-8}, hideSliders:{vp:11},
     text:'Use conservation of momentum to calculate the speed of the present just after Santa throws it backwards.',
     answer:8, unit:'m/s', quantity:'speed', tolerance:0.01,
     help:[pbma,[M_('momentum before'),T_(' = '),K_('(300 + 50)'),T_(' × '),V_('4')]],
@@ -1379,9 +1383,9 @@ function paintWorking(ctx,width,height,strokes,helpLines){
     const helpAreaWidth=originalWidth*HELP_LEFT;
     const measure=segs=>segs.reduce((t,s)=>t+ctx.measureText(s.t).width,0);
     const widest=Math.max(...helpLines.map(measure));
-    if(widest>helpAreaWidth-32){fontSize=Math.max(17,fontSize*((helpAreaWidth-32)/widest));ctx.font=`600 ${fontSize}px ${HELP_FONT}`;}
+    if(widest>helpAreaWidth-32){fontSize=Math.max(14,fontSize*((helpAreaWidth-32)/widest));ctx.font=`600 ${fontSize}px ${HELP_FONT}`;}
     helpLines.forEach((segs,i)=>{
-      let x=(helpAreaWidth-measure(segs))/2;const y=height*0.08+i*fontSize*1.65;
+      let x=Math.max(14,(helpAreaWidth-measure(segs))/2); // never starts off the left edgeconst y=height*0.08+i*fontSize*1.65;
       segs.forEach(s=>{ctx.fillStyle=s.q?QUANTITY_COLOURS[s.q]:'#172554';ctx.fillText(s.t,x,y);x+=ctx.measureText(s.t).width;});
     });
     ctx.restore();
@@ -1520,14 +1524,17 @@ function unitPress(key){
 }
 
 /* ---------------- keypad (same rules as the bat quiz) ---------------- */
-const KEYPAD_KEYS=['1','2','3','4','5','6','7','8','9','.','0','backspace'];
+// 4 columns: 1-9 and 0 on the left, ⌫ (two rows tall), − and . down the right, like a numpad.
+const KEYPAD_KEYS=['1','2','3','backspace','4','5','6','7','8','9','-','0','.'];
 function keypadPress(key){
-  const cur=String(S.answers[S.idx]||'').replace(',','.');
+  const cur=String(S.answers[S.idx]||'').replace(',','.').replace(/\u2212/g,'-');
   if(key==='backspace'){setAnswerValue(cur.slice(0,-1));renderTyped();return;}
-  if(key==='.'){if(cur.includes('.')) return;setAnswerValue(cur?cur+'.':'0.');renderTyped();return;}
+  // the minus key switches the sign on or off at the front, wherever the cursor is
+  if(key==='-'){setAnswerValue(cur.startsWith('-')?cur.slice(1):'-'+cur);renderTyped();return;}
+  if(key==='.'){if(cur.includes('.')) return;setAnswerValue(cur&&cur!=='-'?cur+'.':cur+'0.');renderTyped();return;}
   if(!/^\d$/.test(key)) return;
   if(cur.replace(/\D/g,'').length>=5) return;
-  setAnswerValue(cur==='0'?key:cur+key);renderTyped();
+  setAnswerValue(cur==='0'?key:cur==='-0'?'-'+key:cur+key);renderTyped();
 }
 
 /* ---------------- checking ---------------- */
@@ -1540,29 +1547,36 @@ async function checkAnswer(ev){
   ev&&ev.preventDefault();
   const i=S.idx,q=CALC_Q[i];
   const raw=String(S.answers[i]||'').trim();
-  const m=raw.replace(/,/g,'.').match(/^\+?((?:\d+(?:\.\d*)?|\.\d+))$/);
+  const m=raw.replace(/,/g,'.').replace(/\u2212/g,'-').match(/^([+-]?)((?:\d+(?:\.\d*)?|\.\d+))$/);
   if(!m){setFeedback('wrong',raw?'That doesn\'t look like a number.':'Type your number first.');return;}
-  const entered=Number(m[1]),u=normalizeUnit(S.units[i]);
+  const neg=m[1]==='-'&&Number(m[2])!==0,entered=Number(m[2]),u=normalizeUnit(S.units[i]);
   if(!u){setFeedback('wrong','What\'s the unit?');return;}
   const factors=UNIT_FACTORS[q.quantity],canonical=factors[normalizeUnit(q.unit)],factor=factors[u];
   if(factor===undefined){setFeedback('wrong',describeWrongUnit(u,q));return;}
-  const v=entered*factor/canonical; // the answer converted into the question's unit
+  const v=(neg?-1:1)*entered*factor/canonical; // the answer, with its sign, converted into the question's unit
   const isCorrect=Math.abs(v-q.answer)<=q.tolerance;
+  // The sign matters: the right size with the wrong sign means the direction is wrong.
+  const signWrong=!isCorrect&&Math.abs(-v-q.answer)<=q.tolerance;
   S.checked[i]=true;S.attempted[i]=true;S.correct[i]=isCorrect;S.lastChecked[i]={k:answerKey(i),c:isCorrect};
   // Right number, wrong unit (e.g. 240 g m/s for 240 kg m/s).
-  const wrongText=isCorrect?'':(Math.abs(entered-q.answer)<=q.tolerance?'Check the unit.':(q.diagnose(v)||WRONG_NUMBER_FEEDBACK));
+  const wrongText=isCorrect?'':(signWrong?'The size is right, but check the direction: right is positive, left is negative.'
+    :Math.abs(entered-Math.abs(q.answer))<=q.tolerance?'Check the unit.':(q.diagnose(Math.abs(v))||WRONG_NUMBER_FEEDBACK));
   S.lastWrong[i]=wrongText;
   if(isCorrect){
-    setFeedback('correct',`Correct — ${q.answer} ${formatUnit(q.unit)}.`);
+    setFeedback('correct',correctText(i));
     if(!S.solved[i]){S.solved[i]=true;lockAfter=false;setHidden();applyHiddenSliders();simT=startTime();running=true;wasHidden=true;renderReadoutMaybe();}
   } else {S.wrongAttempts[i]++;setFeedback('wrong',wrongText);}
   renderNav();renderHelpButton();renderDots();renderTopMeta();scheduleSave();
+}
+function correctText(i){
+  const q=CALC_Q[i];
+  return q.answer<0?`Correct — −${-q.answer} ${formatUnit(q.unit)}: negative because it moves left.`:`Correct — ${q.answer} ${formatUnit(q.unit)}.`;
 }
 function setFeedback(type,text){const f=$('cFeedback');f.className='cFeedback'+(type?' cFeedback--'+type:'');f.textContent=nb(text||'');f.style.display=text?'':'none';}
 function showQuestionFeedback(i){
   if(!S.checked[i]){setFeedback('','');return;}
   const q=CALC_Q[i];
-  if(S.correct[i]) setFeedback('correct',`Correct — ${q.answer} ${formatUnit(q.unit)}.`);
+  if(S.correct[i]) setFeedback('correct',correctText(i));
   else setFeedback('wrong',S.lastWrong[i]||WRONG_NUMBER_FEEDBACK); // revisiting repeats the last message
 }
 
@@ -1805,16 +1819,16 @@ function initCalc(){
   window.addEventListener('resize',()=>{resizeWork();positionSwap();});
   $('cWorkClear').onclick=clearWorking;
   $('cHelp').onclick=showWorkingHelp;
-  $('cKeypad').innerHTML=KEYPAD_KEYS.map(k=>`<button type="button" class="cKey${k==='backspace'?' is-action':''}" data-k="${k}" aria-label="${k==='backspace'?'Backspace':k==='.'?'Decimal point':k}">${k==='backspace'?'⌫':k}</button>`).join('');
+  $('cKeypad').innerHTML=KEYPAD_KEYS.map(k=>`<button type="button" class="cKey${k==='backspace'?' is-action cKeyBack':''}${k==='0'?' cKeyZero':''}" data-k="${k}" aria-label="${k==='backspace'?'Backspace':k==='.'?'Decimal point':k==='-'?'Minus sign':k}">${k==='backspace'?'⌫':k==='-'?'−':k}</button>`).join('');
   $('cKeypad').onclick=e=>{const b=e.target.closest('[data-k]');if(b) keypadPress(b.dataset.k);};
   $('cTypeInput').addEventListener('input',e=>{if(e.target.value!==String(S.answers[S.idx]||'')) setAnswerValue(e.target.value);});
-  $('cUnitKeys').innerHTML=UNIT_KEYS.map(k=>`<button type="button" class="cUKey${k==='backspace'?' is-action':''}" data-u="${k}" aria-label="${k==='backspace'?'Delete last unit letter':k==='/'?'per (slash)':k}">${k==='backspace'?'⌫':k}</button>`).join('');
+  $('cUnitKeys').innerHTML=UNIT_KEYS.map(k=>`<button type="button" class="cUKey${k==='backspace'?' is-action cUKeyBack':''}" data-u="${k}" aria-label="${k==='backspace'?'Delete last unit letter':k==='/'?'per (slash)':k}">${k==='backspace'?'⌫':k}</button>`).join('');
   $('cUnitKeys').onclick=e=>{const b=e.target.closest('[data-u]');if(b) unitPress(b.dataset.u);};
   $('cClear').onclick=()=>{S.units[S.idx]='';setAnswerValue('');renderUnits();renderTyped();};
   // units can also be typed on a keyboard while the unit box is focused
   $('cUnitBox').addEventListener('keydown',e=>{
-    const k=e.key.toLowerCase();
-    if('kgms/'.includes(k)&&k.length===1){unitPress(k);e.preventDefault();}
+    const k=e.key==='M'?'M':e.key.toLowerCase();
+    if(k.length===1&&'kgms/M'.includes(k)){unitPress(k);e.preventDefault();}
     else if(e.key==='Backspace'){unitPress('backspace');e.preventDefault();}
     else if(e.key==='Enter'){checkAnswer();e.preventDefault();}
   });
