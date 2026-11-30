@@ -1226,7 +1226,7 @@ const CALC_Q=[
   { scene:'sledge', set:{mA:60,uA:9,mB:40,uB:1},
     text:'The green sledge catches up with the red sledge and they stick together. Calculate their speed just after the collision.',
     answer:5.8, unit:'m/s', quantity:'speed', tolerance:0.01,
-    help:[pbma,[M_('momentum before'),T_(' = '),K_('60'),T_(' × '),V_('9'),T_(' + '),K_('40'),T_(' × '),V_('1')]],
+    help:[pbma,[M_('momentum before'),T_(' = ('),K_('60'),T_(' × '),V_('9'),T_(') + ('),K_('40'),T_(' × '),V_('1'),T_(')')]],
     diagnose(v){
       if(near(v,5.4)) return 'Include the red sledge’s momentum too: it was already moving.';
       if(near(v,5)) return 'Both sledges move the same way, so add their momenta.';
