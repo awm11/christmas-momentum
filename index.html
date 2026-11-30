@@ -1101,7 +1101,8 @@ function drawMomentum(){
       if(hi+half>W-16){const d=hi+half-(W-16);x0-=d;x1-=d;} else if(lo-half<16){const d=16-(lo-half);x0+=d;x1+=d;}
       arrow(x0, yA, x1, i===0?'#ffcf5a':'#7ee0a8', pTxt, dir); }
     // Velocity labels are collected, so objects moving together (same velocity, side by side) share one label.
-    const txt=t>=0&&hb?'? m/s':`${sgn(v)} m/s`;
+    // in the questions, show the size only (the question wording gives the direction)
+    const txt=t>=0&&hb?'? m/s':`${$('calc').classList.contains('on')?fmt(Math.abs(v)):sgn(v)} m/s`;
     const same=vLabels.find(l=>l.txt===txt&&Math.abs(l.v-v)<1e-9&&Math.abs(l.x-positions[i].x)<160);
     if(same){same.xs.push(positions[i].x);same.x=same.xs.reduce((a,b)=>a+b,0)/same.xs.length;}
     else vLabels.push({txt,v,x:positions[i].x,xs:[positions[i].x]});
